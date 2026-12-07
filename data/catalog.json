@@ -1,0 +1,10 @@
+[
+  {"id": "p1", "name": "Surf Excel Detergent 1kg", "description": "Surf Excel detergent powder 1kg, top load and front load machine safe, stain removal", "price": 210.0, "stock": 40, "margin_pct": 12.0},
+  {"id": "p2", "name": "Ghadi Detergent 1kg", "description": "Ghadi detergent powder 1kg budget safai powder, sasta aur accha", "price": 95.0, "stock": 120, "margin_pct": 22.0},
+  {"id": "p3", "name": "Tide Detergent 1kg", "description": "Tide detergent powder 1kg premium safai, daag hatane wala powder", "price": 180.0, "stock": 8, "margin_pct": 15.0},
+  {"id": "p4", "name": "Wheel Detergent 1kg", "description": "Wheel detergent powder sasta kapde dhone wala powder bazaar ka popular brand", "price": 70.0, "stock": 60, "margin_pct": 18.0},
+  {"id": "p5", "name": "Parle-G Biscuit Pack", "description": "Parle G glucose biscuit pack bachon ke liye nashta", "price": 10.0, "stock": 300, "margin_pct": 20.0},
+  {"id": "p6", "name": "Tata Salt 1kg", "description": "Tata namak iodized salt 1kg rasoi ke liye zaroori", "price": 28.0, "stock": 150, "margin_pct": 10.0},
+  {"id": "p7", "name": "Amul Milk Packet 500ml", "description": "Amul doodh fresh milk packet roz subah chahiye", "price": 32.0, "stock": 5, "margin_pct": 8.0},
+  {"id": "p8", "name": "Fortune Sunflower Oil 1L", "description": "Fortune sunflower cooking oil 1 litre khana pakane ka tel", "price": 165.0, "stock": 25, "margin_pct": 14.0}
+]

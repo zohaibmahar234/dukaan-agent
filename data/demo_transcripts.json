@@ -1,0 +1,210 @@
+[
+  {
+    "input": "bhai 3 packet detergent bhej do abhi sasta wala",
+    "customer": "Rafiq Bhai",
+    "classification": {
+      "type": "order",
+      "confidence": 0.638
+    },
+    "extraction": {
+      "qty": 3,
+      "item_hint": "detergent"
+    },
+    "catalog_matches": [
+      {
+        "name": "Ghadi Detergent 1kg",
+        "description": "Ghadi detergent powder 1kg budget safai powder, sasta aur accha",
+        "price": 95.0,
+        "stock": 120,
+        "margin_pct": 22.0,
+        "id": "p2",
+        "score": 0.4682084918022156
+      },
+      {
+        "name": "Tide Detergent 1kg",
+        "description": "Tide detergent powder 1kg premium safai, daag hatane wala powder",
+        "price": 180.0,
+        "stock": 8,
+        "margin_pct": 15.0,
+        "id": "p3",
+        "score": 0.4183008670806885
+      },
+      {
+        "name": "Wheel Detergent 1kg",
+        "description": "Wheel detergent powder sasta kapde dhone wala powder bazaar ka popular brand",
+        "price": 70.0,
+        "stock": 60,
+        "margin_pct": 18.0,
+        "id": "p4",
+        "score": 0.4130162000656128
+      }
+    ],
+    "guardrail": {
+      "order_value": 285.0,
+      "threshold": 250.0,
+      "needs_approval": true
+    },
+    "reply": "Order samajh gaya: 3x Ghadi Detergent 1kg (Rs 285). Yeh amount threshold se zyada hai, isliye dukaan malik ki approval chahiye -- unhe notify kar diya gaya hai."
+  },
+  {
+    "input": "yeh Tide ka packet bilkul kharab nikla wapas lo",
+    "customer": "Sunita Devi",
+    "classification": {
+      "type": "complaint",
+      "confidence": 0.603
+    },
+    "retrieved_history": [
+      {
+        "text": "yeh Tide ka packet phata hua tha, kharab mila mujhe",
+        "msg_type": "complaint",
+        "customer": "Sunita Devi",
+        "amount": 180.0,
+        "created_at": 1794921829,
+        "id": "m5",
+        "score": 0.6073266267776489
+      },
+      {
+        "text": "pichli baar bhi aisa hi hua tha replace kar dena is baar",
+        "msg_type": "complaint",
+        "customer": "Sunita Devi",
+        "amount": 180.0,
+        "created_at": 1796217829,
+        "id": "m6",
+        "score": 0.4679088592529297
+      }
+    ],
+    "reply": "Yeh is customer ki dusri complaint hai isi tarah ke item par -- flag kar diya gaya hai supplier quality check ke liye, aur turant replace bhej rahe hain."
+  },
+  {
+    "input": "payment abhi nahi kiya thodi der mein karunga",
+    "customer": "Rafiq Bhai",
+    "classification": {
+      "type": "payment_reminder",
+      "confidence": 1.0
+    },
+    "retrieved_history": [
+      {
+        "text": "payment thodi der mein kar deta hoon, abhi cash nahi hai",
+        "msg_type": "payment_reminder",
+        "customer": "Rafiq Bhai",
+        "amount": 190.0,
+        "created_at": 1795699429,
+        "id": "m2",
+        "score": 0.7494555115699768
+      },
+      {
+        "text": "bhai payment ho gaya? please confirm kar do",
+        "msg_type": "payment_reminder",
+        "customer": "Rafiq Bhai",
+        "amount": 190.0,
+        "created_at": 1795872229,
+        "id": "m3",
+        "score": 0.676237165927887
+      },
+      {
+        "text": "sorry bhai bhool gaya tha abhi bhej raha hoon",
+        "msg_type": "payment_reminder",
+        "customer": "Rafiq Bhai",
+        "amount": 190.0,
+        "created_at": 1795958629,
+        "id": "m4",
+        "score": 0.5384937524795532
+      },
+      {
+        "text": "2 packet detergent aur chahiye, bazaar wala sasta de dena",
+        "msg_type": "order",
+        "customer": "Rafiq Bhai",
+        "amount": 150.0,
+        "created_at": 1796563429,
+        "id": "m10",
+        "score": 0.5247180461883545
+      },
+      {
+        "text": "Bhai 2 packet Ghadi detergent bhej do, kal subah tak chahiye",
+        "msg_type": "order",
+        "customer": "Rafiq Bhai",
+        "amount": 190.0,
+        "created_at": 1795613029,
+        "id": "m1",
+        "score": 0.47461584210395813
+      }
+    ],
+    "reply": "Note: is customer ka payment pattern baar baar late raha hai -- agli baar advance ya COD recommend karein."
+  },
+  {
+    "input": "rate thoda kam karo bulk order dunga",
+    "customer": "Suresh Supplier",
+    "classification": {
+      "type": "supplier_negotiation",
+      "confidence": 0.589
+    },
+    "retrieved_history": [
+      {
+        "text": "is mahine Wheel detergent ka rate 75 rupaye kar diya hai",
+        "msg_type": "supplier_negotiation",
+        "customer": "Suresh Supplier",
+        "amount": 75.0,
+        "created_at": 1795353829,
+        "id": "m7",
+        "score": 0.4674330949783325
+      },
+      {
+        "text": "agar 50 packet lo to 68 rupaye mein de sakta hoon",
+        "msg_type": "supplier_negotiation",
+        "customer": "Suresh Supplier",
+        "amount": 68.0,
+        "created_at": 1795440229,
+        "id": "m8",
+        "score": 0.4025377035140991
+      }
+    ],
+    "reply": "Supplier ka rate history dekh kar counter-offer draft kiya gaya hai bulk-order discount maangte hue."
+  },
+  {
+    "input": "mujhe 2 packet Surf Excel chahiye kal tak",
+    "customer": "Anita Store",
+    "classification": {
+      "type": "order",
+      "confidence": 0.734
+    },
+    "extraction": {
+      "qty": 2,
+      "item_hint": "Surf Excel"
+    },
+    "catalog_matches": [
+      {
+        "name": "Surf Excel Detergent 1kg",
+        "description": "Surf Excel detergent powder 1kg, top load and front load machine safe, stain removal",
+        "price": 210.0,
+        "stock": 40,
+        "margin_pct": 12.0,
+        "id": "p1",
+        "score": 0.3314612805843353
+      },
+      {
+        "name": "Tata Salt 1kg",
+        "description": "Tata namak iodized salt 1kg rasoi ke liye zaroori",
+        "price": 28.0,
+        "stock": 150,
+        "margin_pct": 10.0,
+        "id": "p6",
+        "score": 0.2121741622686386
+      },
+      {
+        "name": "Wheel Detergent 1kg",
+        "description": "Wheel detergent powder sasta kapde dhone wala powder bazaar ka popular brand",
+        "price": 70.0,
+        "stock": 60,
+        "margin_pct": 18.0,
+        "id": "p4",
+        "score": 0.19678446650505066
+      }
+    ],
+    "guardrail": {
+      "order_value": 420.0,
+      "threshold": 250.0,
+      "needs_approval": true
+    },
+    "reply": "Order samajh gaya: 2x Surf Excel Detergent 1kg (Rs 420). Yeh amount threshold se zyada hai, isliye dukaan malik ki approval chahiye -- unhe notify kar diya gaya hai."
+  }
+]

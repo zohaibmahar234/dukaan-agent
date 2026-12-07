@@ -1,0 +1,12 @@
+[
+  {"id": "m1", "customer": "Rafiq Bhai", "text": "Bhai 2 packet Ghadi detergent bhej do, kal subah tak chahiye", "msg_type": "order", "amount": 190.0, "day_offset": -12},
+  {"id": "m2", "customer": "Rafiq Bhai", "text": "payment thodi der mein kar deta hoon, abhi cash nahi hai", "msg_type": "payment_reminder", "amount": 190.0, "day_offset": -11},
+  {"id": "m3", "customer": "Rafiq Bhai", "text": "bhai payment ho gaya? please confirm kar do", "msg_type": "payment_reminder", "amount": 190.0, "day_offset": -9},
+  {"id": "m4", "customer": "Rafiq Bhai", "text": "sorry bhai bhool gaya tha abhi bhej raha hoon", "msg_type": "payment_reminder", "amount": 190.0, "day_offset": -8},
+  {"id": "m5", "customer": "Sunita Devi", "text": "yeh Tide ka packet phata hua tha, kharab mila mujhe", "msg_type": "complaint", "amount": 180.0, "day_offset": -20},
+  {"id": "m6", "customer": "Sunita Devi", "text": "pichli baar bhi aisa hi hua tha replace kar dena is baar", "msg_type": "complaint", "amount": 180.0, "day_offset": -5},
+  {"id": "m7", "customer": "Suresh Supplier", "text": "is mahine Wheel detergent ka rate 75 rupaye kar diya hai", "msg_type": "supplier_negotiation", "amount": 75.0, "day_offset": -15},
+  {"id": "m8", "customer": "Suresh Supplier", "text": "agar 50 packet lo to 68 rupaye mein de sakta hoon", "msg_type": "supplier_negotiation", "amount": 68.0, "day_offset": -14},
+  {"id": "m9", "customer": "Anita Store", "text": "Amul doodh ka stock kam ho raha hai, order bhej do", "msg_type": "order", "amount": 320.0, "day_offset": -2},
+  {"id": "m10", "customer": "Rafiq Bhai", "text": "2 packet detergent aur chahiye, bazaar wala sasta de dena", "msg_type": "order", "amount": 150.0, "day_offset": -1}
+]

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dukaan Agent — Superlinked Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Layout: scenario rail (left) + chat transcript (center) + agent reasoning panel (right).
+     Palette: warm bazaar neutrals (parchment/ink) + marigold accent for the brand,
+     with separate semantic colors (amber=needs approval, green=auto, red=complaint). */
+  :root{
+    --ink:#2a2420; --ink-soft:#5c5247; --paper:#faf6f0; --paper-raised:#ffffff;
+    --line:#e7dfd3; --accent:#d97b1f; --accent-ink:#5c3200;
+    --ok:#2f7a4f; --warn:#b5790a; --bad:#b53a3a;
+    --font-display:'Fraunces',ui-serif,Georgia,serif; --font-body:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#f2ece2; --ink-soft:#c9bfae; --paper:#1b1713; --paper-raised:#262019;
+      --line:#3a3127; --accent:#e8993a; --accent-ink:#ffd9a0;
+      --ok:#5bbf86; --warn:#e0ac3f; --bad:#e2695f; color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#f2ece2; --ink-soft:#c9bfae; --paper:#1b1713; --paper-raised:#262019;
+    --line:#3a3127; --accent:#e8993a; --accent-ink:#ffd9a0;
+    --ok:#5bbf86; --warn:#e0ac3f; --bad:#e2695f; color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--font-body);
+    display:flex; flex-direction:column;
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  header{
+    padding:22px clamp(16px,4vw,40px) 16px; border-bottom:1px solid var(--line);
+    display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+  }
+  header h1{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(22px,3vw,30px);
+    margin:0; letter-spacing:-0.01em;
+  }
+  header h1 em{color:var(--accent); font-style:normal;}
+  header p{margin:0; color:var(--ink-soft); font-size:14px; max-width:60ch;}
+
+  .legend{
+    display:flex; gap:8px; flex-wrap:wrap; padding:14px clamp(16px,4vw,40px);
+    border-bottom:1px solid var(--line); background:var(--paper-raised);
+  }
+  .chip{
+    font-size:12px; font-weight:600; padding:5px 11px; border-radius:100px;
+    border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap;
+  }
+  .chip b{color:var(--accent-ink); font-weight:700;}
+
+  main{
+    flex:1; display:grid; grid-template-columns: 200px minmax(0,1.1fr) minmax(0,1.3fr);
+    gap:0; min-height:0;
+  }
+  @media (max-width:860px){ main{grid-template-columns:1fr; } }
+
+  nav.scenarios{
+    border-right:1px solid var(--line); padding:16px 10px; overflow-y:auto;
+    display:flex; flex-direction:row; gap:8px;
+  }
+  @media (min-width:861px){ nav.scenarios{flex-direction:column;} }
+  @media (max-width:860px){ nav.scenarios{border-right:none;border-bottom:1px solid var(--line); overflow-x:auto;} }
+
+  .scenario-btn{
+    text-align:left; border:1px solid transparent; background:transparent; cursor:pointer;
+    padding:10px 12px; border-radius:10px; font-family:var(--font-body); color:var(--ink);
+    display:flex; flex-direction:column; gap:2px; flex:0 0 auto; min-width:140px;
+  }
+  .scenario-btn:hover{background:var(--paper-raised);}
+  .scenario-btn.active{background:var(--paper-raised); border-color:var(--line); box-shadow:0 1px 0 var(--line) inset;}
+  .scenario-btn .name{font-weight:600; font-size:13.5px;}
+  .scenario-btn .kind{font-size:11px; color:var(--ink-soft);}
+  .scenario-btn:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  section.chat{
+    border-right:1px solid var(--line); padding:18px clamp(14px,2.5vw,26px);
+    overflow-y:auto; display:flex; flex-direction:column; gap:10px;
+  }
+  @media (max-width:860px){ section.chat{border-right:none; border-bottom:1px solid var(--line);} }
+  .chat-head{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); margin-bottom:4px;}
+  .bubble{
+    max-width:85%; padding:10px 13px; border-radius:14px; font-size:14.5px; line-height:1.45;
+  }
+  .bubble.in{align-self:flex-start; background:var(--paper-raised); border:1px solid var(--line); border-bottom-left-radius:4px;}
+  .bubble.out{align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px;}
+  .bubble .meta{display:block; font-size:10.5px; opacity:.75; margin-top:5px;}
+
+  section.reasoning{ padding:18px clamp(14px,2.5vw,26px); overflow-y:auto; }
+  .reasoning h2{font-family:var(--font-display); font-size:17px; margin:0 0 14px;}
+  .step{
+    border:1px solid var(--line); border-radius:12px; background:var(--paper-raised);
+    padding:13px 15px; margin-bottom:10px;
+  }
+  .step .stephead{display:flex; align-items:center; gap:8px; margin-bottom:7px;}
+  .step .num{
+    width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff;
+    font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .step .title{font-weight:600; font-size:13.5px;}
+  .step .tag{
+    margin-left:auto; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+    padding:2px 7px; border-radius:6px; background:var(--line); color:var(--ink-soft);
+  }
+  .step .tag.sl{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent-ink);}
+  .step .body{font-size:13px; color:var(--ink-soft); line-height:1.5;}
+  .step .body .mono{font-family:var(--font-mono); font-size:12px;}
+  table.hits{width:100%; border-collapse:collapse; margin-top:6px; font-size:12.5px;}
+  table.hits th, table.hits td{text-align:left; padding:4px 6px; border-bottom:1px solid var(--line);}
+  table.hits th{color:var(--ink-soft); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.03em;}
+  .score{font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+  .badge{display:inline-block; padding:1px 8px; border-radius:100px; font-size:11px; font-weight:700;}
+  .badge.ok{background:color-mix(in srgb, var(--ok) 18%, transparent); color:var(--ok);}
+  .badge.warn{background:color-mix(in srgb, var(--warn) 20%, transparent); color:var(--warn);}
+  .badge.bad{background:color-mix(in srgb, var(--bad) 18%, transparent); color:var(--bad);}
+  .reply-card{
+    border:1px solid var(--accent); border-radius:12px; padding:13px 15px; margin-top:4px;
+    background:color-mix(in srgb, var(--accent) 8%, var(--paper-raised));
+  }
+  .reply-card .title{font-weight:700; font-size:13px; margin-bottom:5px; color:var(--accent-ink);}
+  .reply-card p{margin:0; font-size:14px; line-height:1.5;}
+
+  footer{
+    padding:10px clamp(16px,4vw,40px); border-top:1px solid var(--line); font-size:11.5px;
+    color:var(--ink-soft); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Dukaan <em>Agent</em></h1>
+  <p>Infer-a-Thon demo — an agentic WhatsApp assistant for small South Asian retailers, planning on top of Superlinked's Semantic Inference Engine. Five real pipeline runs below, not scripted copy.</p>
+</header>
+
+<div class="legend" id="legend"></div>
+
+<main>
+  <nav class="scenarios" id="scenarioNav" aria-label="Demo scenarios"></nav>
+  <section class="chat" id="chatPane"></section>
+  <section class="reasoning" id="reasoningPane"></section>
+</main>
+
+<footer>
+  <span>Every number on this page came from an actual run of the Superlinked index + agent code in this project — see README for how to reproduce it.</span>
+  <span>Dukaan Agent · built for Infer-a-Thon with Superlinked</span>
+</footer>
+
+<script>
+const TRANSCRIPTS = [{"input": "bhai 3 packet detergent bhej do abhi sasta wala", "customer": "Rafiq Bhai", "classification": {"type": "order", "confidence": 0.638}, "extraction": {"qty": 3, "item_hint": "detergent"}, "catalog_matches": [{"name": "Ghadi Detergent 1kg", "description": "Ghadi detergent powder 1kg budget safai powder, sasta aur accha", "price": 95.0, "stock": 120, "margin_pct": 22.0, "id": "p2", "score": 0.4682084918022156}, {"name": "Tide Detergent 1kg", "description": "Tide detergent powder 1kg premium safai, daag hatane wala powder", "price": 180.0, "stock": 8, "margin_pct": 15.0, "id": "p3", "score": 0.4183008670806885}, {"name": "Wheel Detergent 1kg", "description": "Wheel detergent powder sasta kapde dhone wala powder bazaar ka popular brand", "price": 70.0, "stock": 60, "margin_pct": 18.0, "id": "p4", "score": 0.4130162000656128}], "guardrail": {"order_value": 285.0, "threshold": 250.0, "needs_approval": true}, "reply": "Order samajh gaya: 3x Ghadi Detergent 1kg (Rs 285). Yeh amount threshold se zyada hai, isliye dukaan malik ki approval chahiye -- unhe notify kar diya gaya hai."}, {"input": "yeh Tide ka packet bilkul kharab nikla wapas lo", "customer": "Sunita Devi", "classification": {"type": "complaint", "confidence": 0.603}, "retrieved_history": [{"text": "yeh Tide ka packet phata hua tha, kharab mila mujhe", "msg_type": "complaint", "customer": "Sunita Devi", "amount": 180.0, "created_at": 1794921829, "id": "m5", "score": 0.6073266267776489}, {"text": "pichli baar bhi aisa hi hua tha replace kar dena is baar", "msg_type": "complaint", "customer": "Sunita Devi", "amount": 180.0, "created_at": 1796217829, "id": "m6", "score": 0.4679088592529297}], "reply": "Yeh is customer ki dusri complaint hai isi tarah ke item par -- flag kar diya gaya hai supplier quality check ke liye, aur turant replace bhej rahe hain."}, {"input": "payment abhi nahi kiya thodi der mein karunga", "customer": "Rafiq Bhai", "classification": {"type": "payment_reminder", "confidence": 1.0}, "retrieved_history": [{"text": "payment thodi der mein kar deta hoon, abhi cash nahi hai", "msg_type": "payment_reminder", "customer": "Rafiq Bhai", "amount": 190.0, "created_at": 1795699429, "id": "m2", "score": 0.7494555115699768}, {"text": "bhai payment ho gaya? please confirm kar do", "msg_type": "payment_reminder", "customer": "Rafiq Bhai", "amount": 190.0, "created_at": 1795872229, "id": "m3", "score": 0.676237165927887}, {"text": "sorry bhai bhool gaya tha abhi bhej raha hoon", "msg_type": "payment_reminder", "customer": "Rafiq Bhai", "amount": 190.0, "created_at": 1795958629, "id": "m4", "score": 0.5384937524795532}, {"text": "2 packet detergent aur chahiye, bazaar wala sasta de dena", "msg_type": "order", "customer": "Rafiq Bhai", "amount": 150.0, "created_at": 1796563429, "id": "m10", "score": 0.5247180461883545}, {"text": "Bhai 2 packet Ghadi detergent bhej do, kal subah tak chahiye", "msg_type": "order", "customer": "Rafiq Bhai", "amount": 190.0, "created_at": 1795613029, "id": "m1", "score": 0.47461584210395813}], "reply": "Note: is customer ka payment pattern baar baar late raha hai -- agli baar advance ya COD recommend karein."}, {"input": "rate thoda kam karo bulk order dunga", "customer": "Suresh Supplier", "classification": {"type": "supplier_negotiation", "confidence": 0.589}, "retrieved_history": [{"text": "is mahine Wheel detergent ka rate 75 rupaye kar diya hai", "msg_type": "supplier_negotiation", "customer": "Suresh Supplier", "amount": 75.0, "created_at": 1795353829, "id": "m7", "score": 0.4674330949783325}, {"text": "agar 50 packet lo to 68 rupaye mein de sakta hoon", "msg_type": "supplier_negotiation", "customer": "Suresh Supplier", "amount": 68.0, "created_at": 1795440229, "id": "m8", "score": 0.4025377035140991}], "reply": "Supplier ka rate history dekh kar counter-offer draft kiya gaya hai bulk-order discount maangte hue."}, {"input": "mujhe 2 packet Surf Excel chahiye kal tak", "customer": "Anita Store", "classification": {"type": "order", "confidence": 0.734}, "extraction": {"qty": 2, "item_hint": "Surf Excel"}, "catalog_matches": [{"name": "Surf Excel Detergent 1kg", "description": "Surf Excel detergent powder 1kg, top load and front load machine safe, stain removal", "price": 210.0, "stock": 40, "margin_pct": 12.0, "id": "p1", "score": 0.3314612805843353}, {"name": "Tata Salt 1kg", "description": "Tata namak iodized salt 1kg rasoi ke liye zaroori", "price": 28.0, "stock": 150, "margin_pct": 10.0, "id": "p6", "score": 0.2121741622686386}, {"name": "Wheel Detergent 1kg", "description": "Wheel detergent powder sasta kapde dhone wala powder bazaar ka popular brand", "price": 70.0, "stock": 60, "margin_pct": 18.0, "id": "p4", "score": 0.19678446650505066}], "guardrail": {"order_value": 420.0, "threshold": 250.0, "needs_approval": true}, "reply": "Order samajh gaya: 2x Surf Excel Detergent 1kg (Rs 420). Yeh amount threshold se zyada hai, isliye dukaan malik ki approval chahiye -- unhe notify kar diya gaya hai."}];
+
+const SIE_LEGEND = [
+  {tag:'Retrieval', detail:'CustomSpace + Index + Query over catalog & chat history'},
+  {tag:'Reranking', detail:'query-time weights blend text match with stock & margin'},
+  {tag:'Classification', detail:'nearest labelled example in the same embedding space'},
+  {tag:'Extraction', detail:'structured qty/item pulled from free text'},
+  {tag:'Guardrails', detail:'high-value orders held for owner approval'},
+];
+
+function fmtMoney(n){ return 'Rs ' + Number(n).toLocaleString('en-IN', {maximumFractionDigits:0}); }
+
+function renderLegend(){
+  const el = document.getElementById('legend');
+  el.innerHTML = SIE_LEGEND.map(l => `<span class="chip" title="${l.detail}"><b>${l.tag}</b> &nbsp;·&nbsp; ${l.detail}</span>`).join('');
+}
+
+function kindLabel(t){
+  return {order:'Order', complaint:'Complaint', payment_reminder:'Payment reminder', supplier_negotiation:'Supplier negotiation'}[t] || t;
+}
+
+function renderNav(active){
+  const nav = document.getElementById('scenarioNav');
+  nav.innerHTML = TRANSCRIPTS.map((t,i) => `
+    <button class="scenario-btn ${i===active?'active':''}" data-i="${i}">
+      <span class="name">${t.customer}</span>
+      <span class="kind">${kindLabel(t.classification.type)}</span>
+    </button>
+  `).join('');
+  nav.querySelectorAll('.scenario-btn').forEach(b => b.addEventListener('click', () => render(Number(b.dataset.i))));
+}
+
+function renderChat(t){
+  const pane = document.getElementById('chatPane');
+  const customerFirstMsg = `<div class="chat-head">WhatsApp &middot; ${t.customer}</div>`;
+  const inBubble = `<div class="bubble in">${t.input}<span class="meta">${t.customer}</span></div>`;
+  const outBubble = `<div class="bubble out">${t.reply}<span class="meta">Dukaan Agent</span></div>`;
+  pane.innerHTML = customerFirstMsg + inBubble + outBubble;
+}
+
+function renderReasoning(t){
+  const pane = document.getElementById('reasoningPane');
+  let stepNum = 1;
+  let html = `<h2>Agent pipeline</h2>`;
+
+  // Step 1: classification
+  html += `
+    <div class="step">
+      <div class="stephead">
+        <span class="num">${stepNum++}</span>
+        <span class="title">Classify message</span>
+        <span class="tag sl">Superlinked</span>
+      </div>
+      <div class="body">
+        Nearest labelled example in the same embedding space used for retrieval below &rarr;
+        <b>${kindLabel(t.classification.type)}</b>
+        <span class="mono"> (similarity ${t.classification.confidence.toFixed(3)})</span>
+      </div>
+    </div>`;
+
+  // Step 2: extraction (orders only)
+  if (t.extraction) {
+    html += `
+      <div class="step">
+        <div class="stephead">
+          <span class="num">${stepNum++}</span>
+          <span class="title">Extract order details</span>
+          <span class="tag">Structured extraction</span>
+        </div>
+        <div class="body">
+          Quantity: <b>${t.extraction.qty ?? '—'}</b> &nbsp;·&nbsp; Item mentioned: <span class="mono">"${t.extraction.item_hint}"</span>
+        </div>
+      </div>`;
+  }
+
+  // Step 3: retrieval (catalog or history)
+  if (t.catalog_matches) {
+    html += `
+      <div class="step">
+        <div class="stephead">
+          <span class="num">${stepNum++}</span>
+          <span class="title">Retrieve &amp; rerank catalog matches</span>
+          <span class="tag sl">Superlinked</span>
+        </div>
+        <div class="body">
+          Semantic match weighted with live stock &amp; margin (query-time weights, no post-processing pass):
+          <table class="hits">
+            <tr><th>Item</th><th>Price</th><th>Stock</th><th>Score</th></tr>
+            ${t.catalog_matches.map((m,i) => `<tr${i===0?' style="font-weight:600"':''}><td>${m.name}</td><td>${fmtMoney(m.price)}</td><td>${m.stock}</td><td class="score">${m.score.toFixed(3)}</td></tr>`).join('')}
+          </table>
+        </div>
+      </div>`;
+  }
+  if (t.retrieved_history) {
+    html += `
+      <div class="step">
+        <div class="stephead">
+          <span class="num">${stepNum++}</span>
+          <span class="title">Retrieve ${t.customer}'s grounded history</span>
+          <span class="tag sl">Superlinked</span>
+        </div>
+        <div class="body">
+          Filtered to this one customer/supplier via Superlinked's own <span class="mono">.filter()</span>, ranked by text + type + recency:
+          <table class="hits">
+            <tr><th>Message</th><th>Type</th><th>Score</th></tr>
+            ${t.retrieved_history.map(m => `<tr><td>${m.text}</td><td>${kindLabel(m.msg_type)}</td><td class="score">${m.score.toFixed(3)}</td></tr>`).join('')}
+          </table>
+        </div>
+      </div>`;
+  }
+
+  // Step: guardrail (orders only)
+  if (t.guardrail) {
+    const needs = t.guardrail.needs_approval;
+    html += `
+      <div class="step">
+        <div class="stephead">
+          <span class="num">${stepNum++}</span>
+          <span class="title">Guardrail check</span>
+          <span class="tag sl">Superlinked-aware</span>
+        </div>
+        <div class="body">
+          Order value <b>${fmtMoney(t.guardrail.order_value)}</b> vs threshold ${fmtMoney(t.guardrail.threshold)} &nbsp;&rarr;&nbsp;
+          <span class="badge ${needs ? 'warn' : 'ok'}">${needs ? 'Owner approval required' : 'Auto-approved'}</span>
+        </div>
+      </div>`;
+  }
+
+  html += `
+    <div class="reply-card">
+      <div class="title">Drafted reply</div>
+      <p>${t.reply}</p>
+    </div>`;
+
+  pane.innerHTML = html;
+}
+
+function render(i){
+  renderNav(i);
+  renderChat(TRANSCRIPTS[i]);
+  renderReasoning(TRANSCRIPTS[i]);
+}
+
+renderLegend();
+render(0);
+</script>
+</body>
+</html>
